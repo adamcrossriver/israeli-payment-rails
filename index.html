@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Israeli Payment Rails | Complete Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0066FF;
+            --primary-dark: #0052CC;
+            --secondary: #00D4AA;
+            --bg-dark: #0A0E17;
+            --bg-card: #131924;
+            --bg-card-hover: #1A2332;
+            --text: #E8ECF4;
+            --text-muted: #8B95A5;
+            --border: #2A3444;
+            --gradient-1: linear-gradient(135deg, #0066FF 0%, #00D4AA 100%);
+            --gradient-2: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%);
+            --gradient-3: linear-gradient(135deg, #A855F7 0%, #EC4899 100%);
+            --gradient-4: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%);
+            --gradient-5: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav .container { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+
+        .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.25rem; }
+
+        .logo-icon {
+            width: 40px; height: 40px; background: var(--gradient-1); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text); }
+
+        /* Hero */
+        .hero { padding: 180px 0 120px; position: relative; overflow: hidden; }
+
+        .hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 102, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 70%, rgba(0, 212, 170, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-20px, -20px); } }
+
+        .hero-content { position: relative; z-index: 1; text-align: center; max-width: 900px; margin: 0 auto; }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+            background: rgba(0, 102, 255, 0.15); border: 1px solid rgba(0, 102, 255, 0.3);
+            border-radius: 100px; font-size: 0.875rem; color: var(--primary); margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 4rem; font-weight: 700; line-height: 1.1; margin-bottom: 24px;
+            background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .hero p { font-size: 1.25rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 40px; }
+
+        .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+        .btn { padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none; }
+        .btn-primary { background: var(--gradient-1); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0, 102, 255, 0.4); }
+        .btn-secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--primary); }
+
+        /* Sections */
+        section { padding: 100px 0; }
+        .section-header { text-align: center; margin-bottom: 64px; }
+        .section-header h2 { font-size: 2.5rem; font-weight: 700; margin-bottom: 16px; }
+        .section-header p { color: var(--text-muted); font-size: 1.125rem; max-width: 600px; margin: 0 auto; }
+
+        /* Overview Grid */
+        .overview-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 80px; }
+        @media (max-width: 1200px) { .overview-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) { .overview-grid { grid-template-columns: 1fr; } }
+
+        .overview-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+            text-align: center; transition: all 0.3s ease; cursor: pointer; text-decoration: none; color: inherit;
+        }
+        .overview-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .overview-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .overview-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .overview-card p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Deep Dive */
+        .deep-dive { padding: 80px 0; border-top: 1px solid var(--border); }
+        .deep-dive:nth-child(even) { background: var(--bg-card); }
+
+        .deep-dive-header { display: flex; align-items: center; gap: 24px; margin-bottom: 48px; }
+
+        .deep-dive-icon { width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+        .deep-dive-icon.masav { background: linear-gradient(135deg, rgba(0, 102, 255, 0.2) 0%, rgba(0, 212, 170, 0.2) 100%); }
+        .deep-dive-icon.shva { background: linear-gradient(135deg, rgba(255, 107, 107, 0.2) 0%, rgba(255, 230, 109, 0.2) 100%); }
+        .deep-dive-icon.zahav { background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%); }
+        .deep-dive-icon.swift { background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%); }
+        .deep-dive-icon.checks { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(52, 211, 153, 0.2) 100%); }
+
+        .deep-dive-title h2 { font-size: 2rem; margin-bottom: 4px; }
+        .deep-dive-title .hebrew { color: var(--text-muted); font-size: 1.1rem; }
+        .deep-dive-title .tagline { color: var(--primary); font-size: 0.95rem; margin-top: 8px; }
+
+        /* Content Grid */
+        .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+        @media (max-width: 968px) { .content-grid { grid-template-columns: 1fr; } }
+
+        .content-main h3 { font-size: 1.3rem; margin: 32px 0 16px; color: var(--primary); }
+        .content-main h3:first-child { margin-top: 0; }
+        .content-main p { color: var(--text-muted); margin-bottom: 16px; }
+        .content-main ul, .content-main ol { color: var(--text-muted); margin-left: 24px; margin-bottom: 16px; }
+        .content-main li { margin-bottom: 8px; }
+
+        /* Sidebar */
+        .sidebar { display: flex; flex-direction: column; gap: 24px; }
+        .sidebar-card { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .sidebar-card h4 { font-size: 1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .sidebar-card.pros h4 { color: var(--success); }
+        .sidebar-card.cons h4 { color: var(--danger); }
+        .sidebar-card.use-cases h4 { color: var(--primary); }
+        .sidebar-card.specs h4 { color: var(--warning); }
+        .sidebar-card ul { list-style: none; color: var(--text-muted); }
+        .sidebar-card li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .sidebar-card li:last-child { border-bottom: none; }
+        .sidebar-card.pros li::before { content: '+'; color: var(--success); font-weight: bold; margin-right: 8px; }
+        .sidebar-card.cons li::before { content: '-'; color: var(--danger); font-weight: bold; margin-right: 8px; }
+        .sidebar-card.use-cases li::before { content: '>'; color: var(--primary); margin-right: 8px; }
+
+        /* Timeline */
+        .timeline { position: relative; padding-left: 32px; margin: 24px 0; }
+        .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+        .timeline-item { position: relative; padding-bottom: 24px; }
+        .timeline-item::before { content: ''; position: absolute; left: -28px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); border: 2px solid var(--bg-dark); }
+        .timeline-item .year { font-weight: 600; color: var(--primary); font-size: 0.9rem; }
+        .timeline-item .event { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Tables */
+        .comparison-table { background: var(--bg-card); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); margin: 32px 0; }
+        .comparison-table table { width: 100%; border-collapse: collapse; }
+        .comparison-table th, .comparison-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        .comparison-table th { background: rgba(0, 102, 255, 0.1); font-weight: 600; color: var(--primary); }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .comparison-table tr:hover td { background: var(--bg-card-hover); }
+
+        .specs-table { background: var(--bg-card); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); }
+        .specs-table table { width: 100%; border-collapse: collapse; }
+        .specs-table th, .specs-table td { padding: 20px 24px; text-align: left; border-bottom: 1px solid var(--border); }
+        .specs-table th { background: rgba(0, 102, 255, 0.1); font-weight: 600; color: var(--primary); }
+        .specs-table tr:last-child td { border-bottom: none; }
+        .specs-table tr:hover td { background: var(--bg-card-hover); }
+
+        /* Flow Diagram */
+        .flow-diagram { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 32px; background: rgba(0, 0, 0, 0.2); border-radius: 16px; margin: 24px 0; }
+        .flow-step { padding: 12px 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; text-align: center; }
+        .flow-arrow { color: var(--primary); font-size: 1.2rem; }
+
+        /* Stat Grid */
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+        @media (max-width: 768px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-item { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+        .stat-item .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+        .stat-item .label { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* Info Box */
+        .info-box { background: rgba(0, 102, 255, 0.1); border: 1px solid rgba(0, 102, 255, 0.3); border-radius: 16px; padding: 24px; margin: 32px 0; }
+        .info-box h4 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--primary); }
+
+        /* Footer */
+        footer { border-top: 1px solid var(--border); padding: 48px 0; text-align: center; color: var(--text-muted); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .hero { padding: 140px 0 80px; }
+            section { padding: 60px 0; }
+            .nav-links { display: none; }
+            .deep-dive-header { flex-direction: column; text-align: center; }
+        }
+
+        /* Animations */
+        .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        html { scroll-behavior: smooth; }
+        .anchor-offset { scroll-margin-top: 100px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">&#8362;</div>
+                <span>IL Payment Rails</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#masav">Masav</a></li>
+                <li><a href="#shva">Shva</a></li>
+                <li><a href="#zahav">Zahav</a></li>
+                <li><a href="#swift-section">SWIFT</a></li>
+                <li><a href="#checks">Checks</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge"><span>&#128218;</span> Reference Guide</div>
+                <h1>Israeli Payment Rails</h1>
+                <p>A comprehensive guide to the payment infrastructure powering Israel's banking system - from batch ACH to real-time settlement</p>
+                <div class="cta-buttons">
+                    <a href="#masav" class="btn btn-primary">Explore Masav</a>
+                    <a href="#overview" class="btn btn-secondary">Compare All Rails</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview -->
+    <section id="overview" class="anchor-offset">
+        <div class="container">
+            <div class="section-header">
+                <h2>Israeli Payment Infrastructure</h2>
+                <p>Five interconnected systems power Israel's financial ecosystem</p>
+            </div>
+
+            <div class="overview-grid fade-in">
+                <a href="#masav" class="overview-card"><div class="icon">&#128179;</div><h3>Masav</h3><p>Batch ACH Processing</p></a>
+                <a href="#shva" class="overview-card"><div class="icon">&#128179;</div><h3>Shva</h3><p>Card Network</p></a>
+                <a href="#zahav" class="overview-card"><div class="icon">&#128176;</div><h3>Zahav</h3><p>RTGS System</p></a>
+                <a href="#swift-section" class="overview-card"><div class="icon">&#127760;</div><h3>SWIFT</h3><p>International</p></a>
+                <a href="#checks" class="overview-card"><div class="icon">&#128221;</div><h3>Checks</h3><p>Paper Instruments</p></a>
+            </div>
+
+            <div class="comparison-table fade-in">
+                <table>
+                    <thead>
+                        <tr><th>Rail</th><th>Speed</th><th>Cost</th><th>Typical Amount</th><th>Best For</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Masav</strong></td><td>T+1 to T+2</td><td>Low (0.5-2 ILS)</td><td>Any amount</td><td>Recurring payments, payroll</td></tr>
+                        <tr><td><strong>Shva</strong></td><td>Real-time auth, T+1 settle</td><td>1.5-3% of transaction</td><td>Up to ~50,000 ILS</td><td>Retail, e-commerce</td></tr>
+                        <tr><td><strong>Zahav</strong></td><td>Real-time (minutes)</td><td>High (15-50 ILS)</td><td>>50,000 ILS</td><td>Large B2B, securities</td></tr>
+                        <tr><td><strong>SWIFT</strong></td><td>1-5 business days</td><td>High (25-150 ILS)</td><td>Any amount</td><td>International transfers</td></tr>
+                        <tr><td><strong>Checks</strong></td><td>3-5 business days</td><td>Medium (per check)</td><td>Any amount</td><td>B2B, real estate</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="specs-table fade-in" style="margin-top: 48px;">
+                <table>
+                    <thead><tr><th>Element</th><th>Format</th><th>Example</th><th>Notes</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>IBAN</strong></td><td>IL + 2 check + 3 bank + 3 branch + 13 account</td><td>IL62-0108-0000-0009-9999-999</td><td>23 characters total</td></tr>
+                        <tr><td><strong>Bank Code</strong></td><td>3 digits</td><td>012 (Hapoalim), 010 (Leumi)</td><td>Assigned by Bank of Israel</td></tr>
+                        <tr><td><strong>Branch Code</strong></td><td>3 digits</td><td>001, 542, 999</td><td>Unique per bank</td></tr>
+                        <tr><td><strong>Account Number</strong></td><td>Up to 9 digits</td><td>123456789</td><td>Left-padded with zeros in IBAN</td></tr>
+                        <tr><td><strong>Currency</strong></td><td>ISO 4217</td><td>ILS (376)</td><td>New Israeli Shekel</td></tr>
+                        <tr><td><strong>Israeli ID</strong></td><td>9 digits</td><td>012345678</td><td>With check digit (Luhn variant)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- MASAV -->
+    <section id="masav" class="deep-dive anchor-offset">
+        <div class="container">
+            <div class="deep-dive-header fade-in">
+                <div class="deep-dive-icon masav">&#128179;</div>
+                <div class="deep-dive-title">
+                    <h2>Masav</h2>
+                    <div class="hebrew">&#1502;&#1512;&#1499;&#1494; &#1505;&#1500;&#1497;&#1511;&#1492; &#1489;&#1504;&#1511;&#1488;&#1497; (&#1502;&#1505;"&#1489;)</div>
+                    <div class="tagline">Israel's Automated Clearing House</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-main fade-in">
+                    <h3>What is Masav?</h3>
+                    <p>Masav (Banking Clearing Center) is Israel's primary automated clearing house system, equivalent to ACH in the United States or BACS in the UK. It processes the vast majority of routine electronic fund transfers between Israeli bank accounts, including salary payments, utility bills, loan repayments, government benefits, and standing orders.</p>
+                    <p>The system operates as a batch processing network, collecting transactions throughout the day and settling them in scheduled clearing cycles. This makes it extremely cost-effective for high-volume, non-urgent payments.</p>
+
+                    <h3>Historical Background</h3>
+                    <div class="timeline">
+                        <div class="timeline-item"><div class="year">1974</div><div class="event">Masav established as a joint venture by Israeli commercial banks</div></div>
+                        <div class="timeline-item"><div class="year">1983</div><div class="event">Introduction of electronic direct debit (Hora'at Keva)</div></div>
+                        <div class="timeline-item"><div class="year">1990s</div><div class="event">Modernization and expansion of electronic clearing capabilities</div></div>
+                        <div class="timeline-item"><div class="year">2007</div><div class="event">Migration to new technology platform with enhanced security</div></div>
+                        <div class="timeline-item"><div class="year">2017</div><div class="event">Same-day ACH clearing introduced for urgent transfers</div></div>
+                        <div class="timeline-item"><div class="year">2020s</div><div class="event">API modernization and integration with open banking initiatives</div></div>
+                    </div>
+
+                    <h3>How It Works</h3>
+                    <p>Masav operates through a hub-and-spoke model where participating banks submit transaction files to the central clearing system:</p>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Originating Bank</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Masav File Submission</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Clearing & Validation</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Net Settlement</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Receiving Bank</div>
+                    </div>
+                    <p><strong>Clearing Cycles:</strong> Masav runs multiple clearing cycles per day. The standard cycle settles T+1 (next business day), while same-day clearing is available for transactions submitted before specific cutoff times.</p>
+
+                    <h3>Transaction Types</h3>
+                    <ul>
+                        <li><strong>Direct Credit (Zikui Yashir):</strong> Push payments from originator to beneficiary - used for payroll, vendor payments, refunds</li>
+                        <li><strong>Direct Debit (Hora'at Keva):</strong> Pull payments authorized by account holder - used for bills, subscriptions, loan payments</li>
+                        <li><strong>Standing Orders (Hora'at Keva Kodmemet):</strong> Recurring scheduled transfers</li>
+                        <li><strong>Government Payments:</strong> Social security, tax refunds, subsidies</li>
+                        <li><strong>Pension Transfers:</strong> Monthly pension fund contributions</li>
+                    </ul>
+
+                    <h3>File Format</h3>
+                    <p>Masav uses a proprietary fixed-width file format with Hebrew character encoding (ISO-8859-8 or UTF-8). Each file contains:</p>
+                    <ul>
+                        <li>Header record with institution ID, file date, and batch totals</li>
+                        <li>Detail records for each transaction (account, amount, reference)</li>
+                        <li>Trailer record with record counts and hash totals for validation</li>
+                    </ul>
+
+                    <h3>Return Codes</h3>
+                    <ul>
+                        <li><strong>01:</strong> Insufficient funds</li>
+                        <li><strong>02:</strong> Account closed</li>
+                        <li><strong>03:</strong> Account not found</li>
+                        <li><strong>04:</strong> Authorization cancelled by customer</li>
+                        <li><strong>05:</strong> Invalid account number</li>
+                        <li><strong>10:</strong> Technical error - retry</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar fade-in">
+                    <div class="sidebar-card pros"><h4>&#10003; Advantages</h4><ul>
+                        <li>Very low transaction cost</li><li>Handles high volumes efficiently</li><li>Excellent for recurring payments</li>
+                        <li>Well-established, reliable system</li><li>Universal bank participation</li><li>Good for payroll processing</li><li>Supports bulk operations</li>
+                    </ul></div>
+                    <div class="sidebar-card cons"><h4>&#10007; Disadvantages</h4><ul>
+                        <li>Not real-time (T+1 minimum)</li><li>Batch-only, no instant transfers</li><li>Complex file format</li>
+                        <li>Return handling required</li><li>Cutoff times limit flexibility</li><li>Direct debit requires pre-auth</li>
+                    </ul></div>
+                    <div class="sidebar-card use-cases"><h4>&#9654; Primary Use Cases</h4><ul>
+                        <li>Payroll disbursement</li><li>Utility bill collection</li><li>Insurance premiums</li><li>Loan repayments</li>
+                        <li>Government benefits</li><li>Supplier payments</li><li>Pension contributions</li><li>Rent collection</li>
+                    </ul></div>
+                    <div class="sidebar-card specs"><h4>&#9881; Technical Specs</h4><ul>
+                        <li><strong>Settlement:</strong> T+1 (same-day available)</li><li><strong>Max Amount:</strong> No formal limit</li>
+                        <li><strong>File Format:</strong> Fixed-width text</li><li><strong>Encoding:</strong> ISO-8859-8 / UTF-8</li>
+                        <li><strong>Cycles/Day:</strong> Multiple</li><li><strong>Currency:</strong> ILS only</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHVA -->
+    <section id="shva" class="deep-dive anchor-offset">
+        <div class="container">
+            <div class="deep-dive-header fade-in">
+                <div class="deep-dive-icon shva">&#128179;</div>
+                <div class="deep-dive-title">
+                    <h2>Shva</h2>
+                    <div class="hebrew">&#1513;&#1497;&#1512;&#1493;&#1514;&#1497; &#1489;&#1504;&#1511; &#1488;&#1493;&#1496;&#1493;&#1502;&#1496;&#1497;&#1497;&#1501; (&#1513;&#1489;"&#1488;)</div>
+                    <div class="tagline">Israel's National Card Payment Switch</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-main fade-in">
+                    <h3>What is Shva?</h3>
+                    <p>Shva (Automated Bank Services) is Israel's domestic card payment switch and ATM network operator. It serves as the central infrastructure connecting all Israeli banks, card issuers, and payment acquirers for debit card transactions, ATM operations, and increasingly for credit card processing.</p>
+                    <p>Think of Shva as Israel's equivalent to the Visa/Mastercard networks for domestic transactions, but operated as shared infrastructure owned by the banks themselves. Every time you use a debit card at an Israeli store or withdraw cash from an ATM, the transaction routes through Shva.</p>
+
+                    <h3>Historical Background</h3>
+                    <div class="timeline">
+                        <div class="timeline-item"><div class="year">1979</div><div class="event">Shva founded to create shared ATM network infrastructure</div></div>
+                        <div class="timeline-item"><div class="year">1984</div><div class="event">First nationwide ATM network launched</div></div>
+                        <div class="timeline-item"><div class="year">1990</div><div class="event">POS (Point of Sale) debit network established</div></div>
+                        <div class="timeline-item"><div class="year">2000</div><div class="event">EMV chip card migration begins</div></div>
+                        <div class="timeline-item"><div class="year">2010</div><div class="event">Contactless (NFC) payment support added</div></div>
+                        <div class="timeline-item"><div class="year">2018</div><div class="event">Regulatory changes allow non-bank PSPs to connect</div></div>
+                        <div class="timeline-item"><div class="year">2023</div><div class="event">Integration with instant payment initiatives</div></div>
+                    </div>
+
+                    <h3>How It Works</h3>
+                    <p>Shva operates as a real-time switch for card authorization and a batch system for settlement:</p>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Cardholder</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">POS/ATM Terminal</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Acquirer</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Shva Switch</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Issuing Bank</div>
+                    </div>
+                    <p><strong>Authorization:</strong> Real-time (typically &lt;3 seconds). The switch routes the authorization request to the card issuer, validates the transaction, and returns approval/decline.</p>
+                    <p><strong>Settlement:</strong> Batch process, typically T+1. Net positions are calculated and settled through the banking system.</p>
+
+                    <h3>Transaction Types</h3>
+                    <ul>
+                        <li><strong>Debit Card Purchase:</strong> Direct deduction from checking account</li>
+                        <li><strong>ATM Withdrawal:</strong> Cash dispensing from any bank's ATM</li>
+                        <li><strong>ATM Deposit:</strong> Cash/check deposits at smart ATMs</li>
+                        <li><strong>Balance Inquiry:</strong> Account balance checks</li>
+                        <li><strong>Credit Card Authorization:</strong> For cards processed domestically</li>
+                        <li><strong>Contactless/NFC:</strong> Tap-to-pay transactions</li>
+                        <li><strong>E-commerce:</strong> Online card-not-present transactions</li>
+                    </ul>
+
+                    <h3>Network Statistics</h3>
+                    <div class="stat-grid">
+                        <div class="stat-item"><div class="value">~3,000</div><div class="label">ATMs Nationwide</div></div>
+                        <div class="stat-item"><div class="value">~200K</div><div class="label">POS Terminals</div></div>
+                        <div class="stat-item"><div class="value">15+</div><div class="label">Member Banks</div></div>
+                        <div class="stat-item"><div class="value">99.9%</div><div class="label">Uptime SLA</div></div>
+                    </div>
+
+                    <h3>Technical Requirements</h3>
+                    <ul>
+                        <li><strong>ISO 8583:</strong> Message format for real-time authorization</li>
+                        <li><strong>HSM Integration:</strong> Hardware security modules for PIN encryption</li>
+                        <li><strong>EMV Compliance:</strong> Chip card processing standards</li>
+                        <li><strong>PCI DSS:</strong> Security compliance mandatory</li>
+                        <li><strong>Dedicated Connectivity:</strong> Private network connections to Shva</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar fade-in">
+                    <div class="sidebar-card pros"><h4>&#10003; Advantages</h4><ul>
+                        <li>Real-time authorization</li><li>Ubiquitous acceptance</li><li>ATM network access</li>
+                        <li>Proven, stable infrastructure</li><li>Strong fraud protection</li><li>EMV/contactless support</li><li>Consumer familiarity</li>
+                    </ul></div>
+                    <div class="sidebar-card cons"><h4>&#10007; Disadvantages</h4><ul>
+                        <li>Higher fees than Masav</li><li>Complex certification process</li><li>Legacy ISO 8583 protocol</li>
+                        <li>Settlement still T+1</li><li>Per-transaction costs add up</li><li>Interchange fees to issuers</li>
+                    </ul></div>
+                    <div class="sidebar-card use-cases"><h4>&#9654; Primary Use Cases</h4><ul>
+                        <li>Retail point-of-sale</li><li>ATM cash withdrawal</li><li>E-commerce payments</li><li>Recurring subscriptions</li>
+                        <li>Fuel station payments</li><li>Vending machines</li><li>Transit payments</li>
+                    </ul></div>
+                    <div class="sidebar-card specs"><h4>&#9881; Technical Specs</h4><ul>
+                        <li><strong>Authorization:</strong> Real-time (&lt;3s)</li><li><strong>Settlement:</strong> T+1 batch</li>
+                        <li><strong>Protocol:</strong> ISO 8583</li><li><strong>Security:</strong> PCI DSS, EMV</li>
+                        <li><strong>Connectivity:</strong> Dedicated lines</li><li><strong>Uptime:</strong> 99.9%+ SLA</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ZAHAV -->
+    <section id="zahav" class="deep-dive anchor-offset">
+        <div class="container">
+            <div class="deep-dive-header fade-in">
+                <div class="deep-dive-icon zahav">&#128176;</div>
+                <div class="deep-dive-title">
+                    <h2>Zahav</h2>
+                    <div class="hebrew">&#1494;&#1497;&#1499;&#1493;&#1497; &#1492;&#1506;&#1489;&#1512;&#1493;&#1514; &#1489;&#1494;&#1502;&#1503; &#1488;&#1502;&#1497;&#1514;&#1497; (&#1494;&#1492;"&#1489;)</div>
+                    <div class="tagline">Real-Time Gross Settlement System</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-main fade-in">
+                    <h3>What is Zahav?</h3>
+                    <p>Zahav (Real-Time Transfer Credit) is Israel's Real-Time Gross Settlement (RTGS) system, operated directly by the Bank of Israel. It is the backbone of Israel's financial system, handling high-value, time-critical interbank transfers with immediate finality.</p>
+                    <p>Unlike batch systems like Masav, Zahav settles each transaction individually and immediately. Once a Zahav transfer is confirmed, it is final and irrevocable - there is no risk of the payment being reversed due to insufficient funds or technical issues. This makes it essential for large business transactions, securities settlement, and urgent payments.</p>
+
+                    <h3>Historical Background</h3>
+                    <div class="timeline">
+                        <div class="timeline-item"><div class="year">2007</div><div class="event">Zahav launched by Bank of Israel, replacing the previous RTGS</div></div>
+                        <div class="timeline-item"><div class="year">2010</div><div class="event">Integration with securities settlement (TASE Clearing House)</div></div>
+                        <div class="timeline-item"><div class="year">2015</div><div class="event">Enhanced liquidity management features added</div></div>
+                        <div class="timeline-item"><div class="year">2019</div><div class="event">ISO 20022 message format adoption begins</div></div>
+                        <div class="timeline-item"><div class="year">2022</div><div class="event">Extended operating hours for same-day settlement</div></div>
+                    </div>
+
+                    <h3>How It Works</h3>
+                    <p>Zahav operates during business hours with banks maintaining settlement accounts at the Bank of Israel:</p>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Sending Bank</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Zahav System</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">BoI Validation</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Account Debit/Credit</div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Confirmation</div>
+                    </div>
+                    <ol>
+                        <li>Sending bank submits payment instruction to Zahav</li>
+                        <li>System validates the instruction and checks available balance</li>
+                        <li>If funds available, immediate debit from sender's BoI account</li>
+                        <li>Immediate credit to receiver's BoI account</li>
+                        <li>Both parties receive confirmation - settlement is final</li>
+                    </ol>
+
+                    <h3>Key Features</h3>
+                    <ul>
+                        <li><strong>Real-Time Settlement:</strong> Transactions complete in minutes, not days</li>
+                        <li><strong>Finality:</strong> Once settled, payments cannot be reversed</li>
+                        <li><strong>Queuing:</strong> Payments can queue if insufficient liquidity, with priority ordering</li>
+                        <li><strong>Liquidity Management:</strong> Banks can manage intraday liquidity via BoI facilities</li>
+                        <li><strong>DVP for Securities:</strong> Delivery vs. Payment for stock exchange settlements</li>
+                    </ul>
+
+                    <h3>Operating Hours</h3>
+                    <p>Zahav operates on Israeli business days (Sunday-Thursday):</p>
+                    <ul>
+                        <li><strong>07:30:</strong> System opens</li>
+                        <li><strong>17:30:</strong> Cutoff for customer payments</li>
+                        <li><strong>18:30:</strong> Cutoff for interbank payments</li>
+                        <li><strong>19:00:</strong> End of day processing</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar fade-in">
+                    <div class="sidebar-card pros"><h4>&#10003; Advantages</h4><ul>
+                        <li>Immediate, irrevocable settlement</li><li>Zero counterparty risk</li><li>Bank of Israel guaranteed</li>
+                        <li>Securities DVP support</li><li>ISO 20022 modern format</li><li>Ideal for high-value payments</li><li>Regulatory certainty</li>
+                    </ul></div>
+                    <div class="sidebar-card cons"><h4>&#10007; Disadvantages</h4><ul>
+                        <li>High cost per transaction</li><li>Limited operating hours</li><li>Requires BoI account</li>
+                        <li>Liquidity-intensive</li><li>Not suitable for retail</li><li>Complex onboarding</li>
+                    </ul></div>
+                    <div class="sidebar-card use-cases"><h4>&#9654; Primary Use Cases</h4><ul>
+                        <li>Large corporate transfers</li><li>Securities settlement</li><li>Real estate closings</li><li>Interbank lending</li>
+                        <li>Treasury operations</li><li>FX settlement (ILS leg)</li><li>Government payments</li>
+                    </ul></div>
+                    <div class="sidebar-card specs"><h4>&#9881; Technical Specs</h4><ul>
+                        <li><strong>Settlement:</strong> Real-time (minutes)</li><li><strong>Min Amount:</strong> No minimum (but high fees)</li>
+                        <li><strong>Format:</strong> ISO 20022</li><li><strong>Network:</strong> SWIFT / Dedicated</li>
+                        <li><strong>Hours:</strong> 07:30-19:00 Sun-Thu</li><li><strong>Finality:</strong> Immediate & irrevocable</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SWIFT -->
+    <section id="swift-section" class="deep-dive anchor-offset">
+        <div class="container">
+            <div class="deep-dive-header fade-in">
+                <div class="deep-dive-icon swift">&#127760;</div>
+                <div class="deep-dive-title">
+                    <h2>SWIFT & International</h2>
+                    <div class="hebrew">&#1492;&#1506;&#1489;&#1512;&#1493;&#1514; &#1489;&#1497;&#1504;&#1500;&#1488;&#1493;&#1502;&#1497;&#1493;&#1514;</div>
+                    <div class="tagline">Cross-Border Payment Infrastructure</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-main fade-in">
+                    <h3>What is SWIFT?</h3>
+                    <p>SWIFT (Society for Worldwide Interbank Financial Telecommunication) is the global messaging network that enables international wire transfers. Israeli banks use SWIFT for all cross-border payments, whether sending shekels abroad, receiving foreign currency, or facilitating trade finance.</p>
+                    <p>SWIFT itself doesn't move money - it transmits secure messages between banks. The actual settlement happens through correspondent banking relationships, where banks maintain accounts with each other (nostro/vostro accounts) to facilitate the movement of funds.</p>
+
+                    <h3>How International Transfers Work</h3>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Israeli Bank<br><small>Debits customer</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">SWIFT Message<br><small>MT103</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Correspondent<br><small>USD clearing</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Beneficiary Bank<br><small>Credits recipient</small></div>
+                    </div>
+
+                    <h3>SWIFT Message Types</h3>
+                    <ul>
+                        <li><strong>MT103:</strong> Single customer credit transfer - the standard wire transfer message</li>
+                        <li><strong>MT202:</strong> Bank-to-bank transfer (cover payments)</li>
+                        <li><strong>MT199/MT299:</strong> Free format messages for queries and investigations</li>
+                        <li><strong>MT940/MT950:</strong> Account statements</li>
+                        <li><strong>MX (ISO 20022):</strong> New XML-based formats (pacs.008, etc.)</li>
+                    </ul>
+
+                    <h3>Israeli Bank BIC Codes</h3>
+                    <div class="comparison-table">
+                        <table>
+                            <thead><tr><th>Bank</th><th>BIC/SWIFT Code</th><th>Bank Code</th></tr></thead>
+                            <tbody>
+                                <tr><td>Bank Hapoalim</td><td>POALILIT</td><td>012</td></tr>
+                                <tr><td>Bank Leumi</td><td>LORAILITXXX</td><td>010</td></tr>
+                                <tr><td>Israel Discount Bank</td><td>IDBLILITXXX</td><td>011</td></tr>
+                                <tr><td>Mizrahi-Tefahot</td><td>MIZBILIT</td><td>020</td></tr>
+                                <tr><td>First International Bank</td><td>FIABORTTXXX</td><td>031</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Correspondent Banking</h3>
+                    <p>Israeli banks maintain correspondent relationships with major international banks for currency clearing:</p>
+                    <ul>
+                        <li><strong>USD:</strong> Cleared through New York correspondents (JPMorgan, Citibank, Bank of America)</li>
+                        <li><strong>EUR:</strong> Cleared through European correspondents with SEPA/TARGET2 access</li>
+                        <li><strong>GBP:</strong> UK correspondents with CHAPS/FPS access</li>
+                    </ul>
+
+                    <h3>Compliance Requirements</h3>
+                    <ul>
+                        <li><strong>OFAC Screening:</strong> US sanctions compliance for USD transactions</li>
+                        <li><strong>EU Sanctions:</strong> For EUR transactions</li>
+                        <li><strong>Israeli AML:</strong> Bank of Israel regulations on suspicious activity</li>
+                        <li><strong>Tax Authority Reporting:</strong> Large transfers require reporting</li>
+                        <li><strong>Purpose Codes:</strong> Classification of payment purpose required</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar fade-in">
+                    <div class="sidebar-card pros"><h4>&#10003; Advantages</h4><ul>
+                        <li>Global reach (200+ countries)</li><li>Multi-currency support</li><li>Established, trusted network</li>
+                        <li>Strong security standards</li><li>Trade finance capabilities</li><li>Regulatory acceptance</li>
+                    </ul></div>
+                    <div class="sidebar-card cons"><h4>&#10007; Disadvantages</h4><ul>
+                        <li>Slow (1-5 business days)</li><li>Expensive (fees at each hop)</li><li>Opaque fee structure</li>
+                        <li>Limited tracking visibility</li><li>Correspondent dependency</li><li>FX spread markups</li>
+                    </ul></div>
+                    <div class="sidebar-card use-cases"><h4>&#9654; Primary Use Cases</h4><ul>
+                        <li>Import/export payments</li><li>Foreign investments</li><li>International payroll</li><li>Family remittances</li>
+                        <li>Real estate abroad</li><li>Tuition payments</li><li>Business acquisitions</li>
+                    </ul></div>
+                    <div class="sidebar-card specs"><h4>&#9881; Technical Specs</h4><ul>
+                        <li><strong>Speed:</strong> 1-5 business days</li><li><strong>Format:</strong> MT/MX messages</li>
+                        <li><strong>Network:</strong> SWIFTNet</li><li><strong>Security:</strong> PKI, 2FA</li>
+                        <li><strong>Tracking:</strong> UETR (gpi)</li><li><strong>Currencies:</strong> All major</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECKS -->
+    <section id="checks" class="deep-dive anchor-offset">
+        <div class="container">
+            <div class="deep-dive-header fade-in">
+                <div class="deep-dive-icon checks">&#128221;</div>
+                <div class="deep-dive-title">
+                    <h2>Checks (Chekim)</h2>
+                    <div class="hebrew">&#1510;'&#1511;&#1497;&#1501; / &#1492;&#1502;&#1495;&#1488;&#1493;&#1514;</div>
+                    <div class="tagline">Paper-Based Payment Instruments</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="content-main fade-in">
+                    <h3>The Role of Checks in Israel</h3>
+                    <p>Despite the global decline in check usage, Israel remains one of the developed world's most active check-writing countries. Checks are deeply embedded in Israeli business culture, particularly in B2B transactions, real estate, and the traditional economy.</p>
+                    <p>Post-dated checks (Hamchaot Dchuyot) are especially prevalent - businesses commonly pay suppliers with checks dated 30, 60, or even 120 days in the future. These checks often circulate as a form of short-term credit instrument, being endorsed and passed between parties before eventual deposit.</p>
+
+                    <h3>Historical Context</h3>
+                    <div class="timeline">
+                        <div class="timeline-item"><div class="year">1950s</div><div class="event">Checks become standard business payment method in Israel</div></div>
+                        <div class="timeline-item"><div class="year">1981</div><div class="event">Bounced Check Law enacted with criminal penalties</div></div>
+                        <div class="timeline-item"><div class="year">1990s</div><div class="event">Check imaging and truncation introduced</div></div>
+                        <div class="timeline-item"><div class="year">2010</div><div class="event">Electronic check clearing fully implemented</div></div>
+                        <div class="timeline-item"><div class="year">2019</div><div class="event">Reduced check (under 100K ILS) - same day processing</div></div>
+                        <div class="timeline-item"><div class="year">2022</div><div class="event">Bank of Israel initiatives to reduce check usage</div></div>
+                    </div>
+
+                    <h3>Check Clearing Process</h3>
+                    <p>Israeli checks are cleared through the Masav check clearing system:</p>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Deposit<br><small>At branch/ATM</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Imaging<br><small>MICR + Image</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Clearing<br><small>Masav</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Paying Bank<br><small>Verification</small></div><div class="flow-arrow">&#8594;</div>
+                        <div class="flow-step">Settlement<br><small>T+1 to T+3</small></div>
+                    </div>
+
+                    <h3>Types of Checks</h3>
+                    <ul>
+                        <li><strong>Regular Check (Hamcha'a Regilah):</strong> Standard bearer or order check</li>
+                        <li><strong>Crossed Check (Hamcha'a Mechutelet):</strong> Must be deposited, cannot be cashed</li>
+                        <li><strong>Post-Dated Check (Hamcha'a Dchuyah):</strong> Dated for future presentation</li>
+                        <li><strong>Certified Check (Hamcha'a Meugeshet):</strong> Bank-guaranteed funds</li>
+                        <li><strong>Bank Check (Hamcha'a Banka'it):</strong> Drawn on the bank itself</li>
+                    </ul>
+
+                    <h3>MICR Line Format (CMC-7)</h3>
+                    <p>Israeli checks use the CMC-7 magnetic ink character recognition format:</p>
+                    <ul>
+                        <li><strong>Positions 1-7:</strong> Check Number (7 digits)</li>
+                        <li><strong>Positions 8-10:</strong> Bank Code (3 digits)</li>
+                        <li><strong>Positions 11-13:</strong> Branch Code (3 digits)</li>
+                        <li><strong>Positions 14-22:</strong> Account Number (9 digits)</li>
+                    </ul>
+
+                    <h3>Bounced Check Registry</h3>
+                    <p>Israel maintains a bounced check registry (Rosh Hamiz) that tracks individuals and businesses with returned checks:</p>
+                    <ul>
+                        <li><strong>Restricted Account:</strong> After 10 bounced checks in 12 months, account is restricted</li>
+                        <li><strong>Mugbal:</strong> Status that prevents check writing for 1-5 years</li>
+                        <li><strong>Criminal Liability:</strong> Intentionally writing bad checks can result in prosecution</li>
+                    </ul>
+
+                    <h3>Return Reason Codes</h3>
+                    <div class="comparison-table">
+                        <table>
+                            <thead><tr><th>Code</th><th>Hebrew</th><th>Reason</th></tr></thead>
+                            <tbody>
+                                <tr><td>01</td><td>&#1488;.&#1499;.&#1502;.</td><td>Insufficient funds (Ein Kisui Maspik)</td></tr>
+                                <tr><td>02</td><td>&#1495;&#1513;&#1489;&#1493;&#1503; &#1502;&#1493;&#1490;&#1489;&#1500;</td><td>Restricted account</td></tr>
+                                <tr><td>03</td><td>&#1495;&#1513;&#1489;&#1493;&#1503; &#1505;&#1490;&#1493;&#1512;</td><td>Account closed</td></tr>
+                                <tr><td>04</td><td>&#1492;&#1493;&#1512;&#1488;&#1514; &#1489;&#1497;&#1496;&#1493;&#1500;</td><td>Stop payment order</td></tr>
+                                <tr><td>05</td><td>&#1495;&#1514;&#1497;&#1502;&#1492; &#1500;&#1488; &#1514;&#1493;&#1488;&#1502;&#1514;</td><td>Signature mismatch</td></tr>
+                                <tr><td>06</td><td>&#1492;&#1502;&#1495;&#1488;&#1492; &#1508;&#1490;&#1493;&#1502;&#1492;</td><td>Defective check (altered, damaged)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Post-Dated Check Considerations</h3>
+                    <ul>
+                        <li>Cannot be deposited before the date written</li>
+                        <li>Banks track maturity dates in separate system</li>
+                        <li>Often used as collateral for credit lines</li>
+                        <li>Factoring companies purchase post-dated checks at discount</li>
+                        <li>Must be reported in accounting as receivables</li>
+                    </ul>
+                </div>
+
+                <div class="sidebar fade-in">
+                    <div class="sidebar-card pros"><h4>&#10003; Advantages</h4><ul>
+                        <li>Widely accepted in Israel</li><li>Post-dating provides credit</li><li>Paper trail for disputes</li>
+                        <li>No technology required</li><li>Cultural familiarity</li><li>Endorsable/transferable</li>
+                    </ul></div>
+                    <div class="sidebar-card cons"><h4>&#10007; Disadvantages</h4><ul>
+                        <li>Slow clearing (T+1 to T+3)</li><li>Bounce risk</li><li>Fraud vulnerability</li>
+                        <li>Manual processing costs</li><li>Paper handling overhead</li><li>Declining acceptance globally</li><li>Float management complexity</li>
+                    </ul></div>
+                    <div class="sidebar-card use-cases"><h4>&#9654; Primary Use Cases</h4><ul>
+                        <li>B2B supplier payments</li><li>Real estate transactions</li><li>Rent payments</li><li>Post-dated credit arrangements</li>
+                        <li>Contractor payments</li><li>Traditional businesses</li><li>Large purchases</li>
+                    </ul></div>
+                    <div class="sidebar-card specs"><h4>&#9881; Technical Specs</h4><ul>
+                        <li><strong>Clearing:</strong> T+1 to T+3</li><li><strong>Format:</strong> CMC-7 MICR</li>
+                        <li><strong>Imaging:</strong> Required for clearing</li><li><strong>Max Validity:</strong> 6 months</li>
+                        <li><strong>Reduced Check:</strong> &lt;100K same-day</li><li><strong>Currency:</strong> ILS (foreign rare)</li>
+                    </ul></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Israeli Payment Rails Reference Guide</p>
+            <p style="margin-top: 8px; font-size: 0.875rem;">Comprehensive documentation for developers and banking professionals</p>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
